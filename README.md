@@ -19,9 +19,6 @@
 - build.js：改了 src 里的文件后运行 `node build.js`，重新生成 public/index.html
 - SPEC.md：三个模块的接口约定
 
-## 发布到 Cloudflare Pages
-这个仓库不需要构建步骤。在 Cloudflare Pages 连接仓库时：
-- 框架预设：None（无）
-- 构建命令：留空
-- 构建输出目录：`public`
-- 生产分支：main
+## 网站
+游戏发布在 GitHub Pages：https://yyship7.github.io/donkey-hoof-game/
+推送到 main 后，.github/workflows/pages.yml 会自动把 public 文件夹发布出去。
