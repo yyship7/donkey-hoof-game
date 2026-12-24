@@ -117,6 +117,7 @@ swap('var tx = fx, ty = fy - off, h = screenToHoof(tx, ty);', 'var tx = fx, ty =
 swap('var tx = p.x, ty = p.y - st.off, h = screenToHoof(tx, ty);', 'var tx = p.x, ty = p.y - liftAt(st.off, p.y), h = screenToHoof(tx, ty);');
 
 // ---------- 其他界面
+swap('🎬 解锁', '🎬 Unlock');
 swap('正在牵驴过来…', 'Bringing in the donkey…');
 swap("'第' + (i + 1) + '关'", "'Level ' + (i + 1)");
 swap("'无尽模式' + (save.endless ? '  ·  最多 ' + save.endless + ' 只' : '')", "'Endless Mode' + (save.endless ? '  ·  Best ' + save.endless : '')");

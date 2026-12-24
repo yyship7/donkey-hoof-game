@@ -1993,6 +1993,7 @@ body{position:fixed;inset:0;}
     S.screen = 'play';
     S.toast = { text: (S.endless ? '' : '第' + (S.levelIndex + 1) + '关 · ') + def.name + '：' + def.hint, t: 0, dur: 5.5 };
     sfx('ui');
+    if (W.Plat) W.Plat.play();
   }
   function setupHoof(def) {
     var hoof = S.hoof;
@@ -2681,6 +2682,7 @@ body{position:fixed;inset:0;}
   function showComplete() {
     strokeEnd();
     S.screen = 'complete';
+    if (W.Plat) { W.Plat.stop(); if (!S.endless && S.levelIndex === LEVELS.length - 1) W.Plat.happy(); }
     redrawComp();
     S.after = mk(HS); S.after._ctx.drawImage(S.comp, 0, 0);
     var t = S.timer, par = S.def.par;
@@ -2836,6 +2838,10 @@ body{position:fixed;inset:0;}
       }
       c.restore();
       if (!locked) btn('lv' + i, x, y, M.cwid, M.chei);
+      else if (i === save.unlocked && W.Plat && W.Plat.canReward) { // portal build: rewarded ad unlocks the next donkey early
+        txt(c, '🎬 解锁', x + M.cwid / 2, y + M.chei * 0.62, 14, '#fff6e0', 'center', 'bold');
+        btn('rewardUnlock', x, y, M.cwid, M.chei);
+      }
     }
     var ey = ch - safe.b - 80, ew = Math.min(M.gw, 320);
     var unlockedEndless = save.unlocked >= 4 || (save.stars['3'] | 0) > 0;
@@ -3147,21 +3153,27 @@ body{position:fixed;inset:0;}
     sfx('ui');
     S.pressLog.push(S.screen + ':' + id); if (S.pressLog.length > 50) S.pressLog.shift();
     if (id === 'mute') { var m = !(W.Sfx && W.Sfx.muted); sfx('setMuted', m); save.muted = m; writeSave(); return; }
-    if (id === 'start') { S.screen = 'map'; return; }
+    if (id === 'start') {
+      if (W.Plat) { queueLevel(save.stars[String(LEVELS.length)] ? 0 : save.unlocked - 1, false); return; } // portals want one tap to gameplay
+      S.screen = 'map'; return;
+    }
+    if (id === 'rewardUnlock') { W.Plat.reward('unlock_level', function () { save.unlocked = Math.min(LEVELS.length, save.unlocked + 1); writeSave(); sfx('layerDone'); }); return; }
     if (id === 'toTitle') { S.screen = 'title'; return; }
-    if (id === 'back' || id === 'map') { strokeEnd(); S.screen = 'map'; S.card = null; return; }
+    if (id === 'back' || id === 'map') { strokeEnd(); S.screen = 'map'; S.card = null; if (W.Plat) W.Plat.stop(); return; }
     if (id.indexOf('lv') === 0) { queueLevel(+id.slice(2), false); return; }
     if (id === 'endless') { S.endlessN = 0; queueLevel(0, true); return; }
     if (id === 'retry') {
-      if (S.endless) { S.endlessN = Math.max(0, S.endlessN - 1); var d = S.def; S.def = d; setupHoof(d); S.screen = 'play'; S.toast = { text: d.name + '：再修一次', t: 0, dur: 2 }; }
+      if (S.endless) { S.endlessN = Math.max(0, S.endlessN - 1); var d = S.def; S.def = d; setupHoof(d); S.screen = 'play'; S.toast = { text: d.name + '：再修一次', t: 0, dur: 2 }; if (W.Plat) W.Plat.play(); }
       else queueLevel(S.levelIndex, false);
       return;
     }
-    if (id === 'next') {
-      if (S.endless) queueLevel(0, true);
-      else if (S.levelIndex >= LEVELS.length - 1) { S.endlessN = 0; queueLevel(0, true); }
-      else queueLevel(S.levelIndex + 1, false);
-    }
+    if (id === 'next') { if (W.Plat) W.Plat.next(goNext); else goNext(); }
+  }
+  function goNext() {
+    if (S.screen !== 'complete') return;
+    if (S.endless) queueLevel(0, true);
+    else if (S.levelIndex >= LEVELS.length - 1) { S.endlessN = 0; queueLevel(0, true); }
+    else queueLevel(S.levelIndex + 1, false);
   }
   function cssPos(e) {
     var r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0 };
