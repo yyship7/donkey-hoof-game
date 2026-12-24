@@ -379,7 +379,7 @@
     S.screen = 'play';
     S.toast = { text: (S.endless ? '' : '第' + (S.levelIndex + 1) + '关 · ') + def.name + '：' + def.hint, t: 0, dur: 5.5 };
     sfx('ui');
-    if (W.Plat) W.Plat.play();
+    if (W.Plat) { W.Plat.levelStart(S.endless ? S.endlessN + 1 : S.levelIndex + 1, S.endless ? 'endless' : 'level'); W.Plat.play(); }
   }
   function setupHoof(def) {
     var hoof = S.hoof;
@@ -1074,6 +1074,7 @@
     var t = S.timer, par = S.def.par;
     var stars = 1 + (t <= par ? 1 : 0) + (S.flinches === 0 ? 1 : 0);
     if (S.flinches >= 3 && stars > 1) stars--;
+    if (W.Plat) W.Plat.levelEnd(true, { stars: stars });
     S.card = { t: 0, stars: stars, slider: 0.85, dragging: false, starSfx: 0, time: t, par: par, newBest: false };
     if (!S.endless) {
       var key = String(S.levelIndex + 1), prev = save.stars[key] || 0;
@@ -1545,11 +1546,11 @@
     }
     if (id === 'rewardUnlock') { W.Plat.reward('unlock_level', function () { save.unlocked = Math.min(LEVELS.length, save.unlocked + 1); writeSave(); sfx('layerDone'); }); return; }
     if (id === 'toTitle') { S.screen = 'title'; return; }
-    if (id === 'back' || id === 'map') { strokeEnd(); S.screen = 'map'; S.card = null; if (W.Plat) W.Plat.stop(); return; }
+    if (id === 'back' || id === 'map') { strokeEnd(); S.screen = 'map'; S.card = null; if (W.Plat) { W.Plat.stop(); W.Plat.levelQuit(); } return; }
     if (id.indexOf('lv') === 0) { queueLevel(+id.slice(2), false); return; }
     if (id === 'endless') { S.endlessN = 0; queueLevel(0, true); return; }
     if (id === 'retry') {
-      if (S.endless) { S.endlessN = Math.max(0, S.endlessN - 1); var d = S.def; S.def = d; setupHoof(d); S.screen = 'play'; S.toast = { text: d.name + '：再修一次', t: 0, dur: 2 }; if (W.Plat) W.Plat.play(); }
+      if (S.endless) { S.endlessN = Math.max(0, S.endlessN - 1); var d = S.def; S.def = d; setupHoof(d); S.screen = 'play'; S.toast = { text: d.name + '：再修一次', t: 0, dur: 2 }; if (W.Plat) { W.Plat.levelStart(S.endlessN + 1, 'endless'); W.Plat.play(); } }
       else queueLevel(S.levelIndex, false);
       return;
     }

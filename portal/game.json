@@ -1,1 +1,1 @@
-{ "id": "donkey-hoof-spa", "page": "public/en/index.html", "saveKeys": ["donkeyHoof.save.v1_en"] }
+{ "id": "donkey-hoof-spa", "version": "1.1.0", "page": "public/en/index.html", "saveKeys": ["donkeyHoof.save.v1_en"] }
