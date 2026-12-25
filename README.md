@@ -22,3 +22,9 @@
 ## 网站
 游戏发布在 GitHub Pages：https://yyship7.github.io/donkey-hoof-game/
 推送到 main 后，.github/workflows/pages.yml 会自动把 public 文件夹发布出去。
+
+## 微信小游戏版
+wechat/ 文件夹就是小游戏项目，可以直接用微信开发者工具导入，导入时填自己的 AppID。
+- 改了 src 后运行 `node build-wechat.js`，重新生成 wechat/js/gen-*.js
+- wechat/js/adapter.js 负责把微信的触摸、声音、存档、震动接口接到游戏上
+- `node test/wechat.js` 在模拟的微信环境里自动跑第 1 到 5 关（需要 playwright）

@@ -1,0 +1,11 @@
+{
+  "description": "修驴蹄 微信小游戏",
+  "compileType": "game",
+  "appid": "touristappid",
+  "projectname": "xiu-lv-ti",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": true
+  }
+}
